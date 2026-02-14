@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Be My Valentine 💘</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Poppins:wght@300;400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(-45deg, #ff9a9e, #fad0c4, #fbc2eb, #a18cd1);
+      background-size: 400% 400%;
+      animation: bgMove 12s ease infinite;
+      font-family: "Poppins", sans-serif;
+      overflow: hidden;
+    }
+
+    @keyframes bgMove {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .card, .final {
+      width: min(92%, 420px);
+      padding: 40px 30px 45px;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(12px);
+      border-radius: 28px;
+      text-align: center;
+      box-shadow: 0 30px 80px rgba(0,0,0,0.2);
+      position: relative;
+      /* This container now captures all movement */
+      overflow: hidden; 
+      min-height: 400px;
+    }
+
+    .hidden { display: none !important; }
+
+    .emoji { font-size: 70px; margin-bottom: 15px; }
+
+    h2 {
+      font-family: "Playfair Display", serif;
+      font-size: 26px;
+      color: #4a1c2f;
+      margin-bottom: 30px;
+    }
+
+    /* Container for the buttons to live in */
+    .button-area {
+      position: relative;
+      width: 100%;
+      height: 200px; /* Gives the No button space to move within the card */
+    }
+
+    button {
+      padding: 12px 30px;
+      border-radius: 40px;
+      border: none;
+      font-size: 16px;
+      font-weight: 500;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+      position: absolute;
+    }
+
+    #yes {
+      background: linear-gradient(135deg, #ff4d6d, #ff758f);
+      color: #fff;
+      left: 50%;
+      top: 20px;
+      transform: translateX(-110%);
+      z-index: 10;
+    }
+
+    #no {
+      background: #eee;
+      color: #666;
+      left: 50%;
+      top: 20px;
+      transform: translateX(10%);
+      /* Smooth transition for moving */
+      transition: left 0.4s ease-out, top 0.4s ease-out; 
+    }
+
+    .hint { margin-top: 20px; font-size: 13px; color: #888; font-style: italic; }
+
+    .heart {
+      position: absolute;
+      bottom: -20px;
+      animation: floatUp linear forwards;
+      pointer-events: none;
+    }
+
+    @keyframes floatUp {
+      from { transform: translateY(0); opacity: 1; }
+      to { transform: translateY(-110vh); opacity: 0; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="card" id="card">
+    <div class="emoji">🐱❤️</div>
+    <h2>Rima! ❤️<br>Will you be my Valentine?</h2>
+
+    <div class="button-area" id="area">
+      <button id="yes">Yes 💖</button>
+      <button id="no">No 🙈</button>
+    </div>
+
+    <div class="hint">Give it a try... if you can! ✨</div>
+  </div>
+
+  <div class="final hidden" id="final">
+    <div class="emoji">💘🥰💘</div>
+    <h2>💕 Yay! Happy Valentine's!💕</h2>
+    </h2> 💕 I love you! 💕</h2>
+    <p>❤️❤️❤️❤️❤️❤️❤️❤️❤️❤️❤️❤️❤️❤️❤️❤️❤️❤️❤️❤️❤️❤️❤️❤️❤️❤️❤️❤️❤️❤️❤️❤️❤️❤️❤️❤️❤️❤️❤️❤️❤️❤️❤️❤️❤️❤️❤️❤️❤️❤️❤️❤️❤️❤️</p>
+  </div>
+
+  <audio id="hoverSound" src="https://assets.mixkit.co/sfx/preview/mixkit-cartoon-voice-laugh-343.mp3"></audio>
+
+  <script>
+    const noBtn = document.getElementById("no");
+    const yesBtn = document.getElementById("yes");
+    const area = document.getElementById("area");
+    const card = document.getElementById("card");
+    const finalPage = document.getElementById("final");
+    const hoverSound = document.getElementById("hoverSound");
+
+    function moveNoButton() {
+      const areaRect = area.getBoundingClientRect();
+      const btnRect = noBtn.getBoundingClientRect();
+
+      // Calculate boundaries within the button area
+      const maxX = areaRect.width - btnRect.width;
+      const maxY = areaRect.height - btnRect.height;
+
+      // Generate random positions
+      const randomX = Math.floor(Math.random() * maxX);
+      const randomY = Math.floor(Math.random() * maxY);
+
+      // Apply new positions
+      noBtn.style.left = randomX + "px";
+      noBtn.style.top = randomY + "px";
+      noBtn.style.transform = "none"; // Remove the initial translate
+
+      // Play sound
+      hoverSound.currentTime = 0;
+      hoverSound.play();
+    }
+
+    // Check distance between mouse and button
+    document.addEventListener("mousemove", (e) => {
+      const btnRect = noBtn.getBoundingClientRect();
+      const x = e.clientX;
+      const y = e.clientY;
+
+      const btnCenterX = btnRect.left + btnRect.width / 2;
+      const btnCenterY = btnRect.top + btnRect.height / 2;
+
+      const distance = Math.hypot(x - btnCenterX, y - btnCenterY);
+
+      // If mouse gets closer than 70px, move it!
+      if (distance < 70) {
+        moveNoButton();
+      }
+    });
+
+    yesBtn.addEventListener("click", () => {
+      confetti({ particleCount: 200, spread: 100, origin: { y: 0.6 } });
+      card.classList.add("hidden");
+      finalPage.classList.remove("hidden");
+    });
+
+    // Floating hearts background
+    setInterval(() => {
+      const heart = document.createElement("div");
+      heart.className = "heart";
+      heart.innerHTML = "❤️";
+      heart.style.left = Math.random() * 100 + "vw";
+      heart.style.fontSize = (Math.random() * 20 + 10) + "px";
+      heart.style.animationDuration = (Math.random() * 3 + 2) + "s";
+      document.body.appendChild(heart);
+      setTimeout(() => heart.remove(), 5000);
+    }, 400);
+  </script>
+</body>
+</html>
